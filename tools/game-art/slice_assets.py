@@ -52,6 +52,17 @@ def main():
     if os.path.exists(p):
         for name, c in zip(['front', 'back', 'side'], groups(Image.open(p).convert('RGBA'), 3)):
             frame(c, SANTA_FRAME).save(f'{OUT}/santa_{name}.png'); done.append(f'santa_{name}')
+    p = os.path.join(RAW, 'gameplay-icons.png')
+    if os.path.exists(p):
+        im = Image.open(p).convert('RGBA'); a = np.array(im)[:, :, 3] > 8
+        rows = np.where(a.any(axis=1))[0]; cut = rows[np.argmax(np.diff(rows))] + 1 if len(rows) > 1 else im.height // 2
+        names = ['capture', 'pulse', 'sprint', 'scan', 'dash', 'lure', 'snow', 'pause']
+        i = 0
+        for band in (im.crop((0, 0, im.width, cut)), im.crop((0, cut, im.width, im.height))):
+            for c in groups(band, 4):
+                bb = c.getbbox(); c = c.crop(bb); side = max(c.size)
+                sq = Image.new('RGBA', (side, side), (0, 0, 0, 0)); sq.paste(c, ((side - c.width) // 2, (side - c.height) // 2), c)
+                sq.resize((192, 192), Image.LANCZOS).save(f'{OUT}/ui_icon_{names[i]}.png'); done.append(f'ui_icon_{names[i]}'); i += 1
     json.dump(done, open(f'{OUT}/manifest.json', 'w'))
     print('đã cắt', len(done), 'ảnh:', ', '.join(done))
 main()

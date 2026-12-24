@@ -35,7 +35,7 @@ export class HUDScene extends Phaser.Scene {
     this.countPill = this.add.image(0, 0, 'ui_pill').setDepth(10).setOrigin(1, 0.5);
     this.countIcon = this.add.image(0, 0, 'prop_gift_red').setDepth(11);
     this.countText = this.add.text(0, 0, '', { fontFamily: FONT, fontStyle: '800', color: '#fff7d6' }).setOrigin(0, 0.5).setDepth(11);
-    this.pauseBtn = this.add.image(0, 0, 'ui_btn_gold').setDepth(12).setInteractive({ useHandCursor: true });
+    this.pauseBtn = this.add.image(0, 0, this.textures.exists('ui_icon_pause') ? 'ui_icon_pause' : 'ui_btn_gold').setDepth(12).setInteractive({ useHandCursor: true });
     this.pauseIcon = this.add.graphics().setDepth(13);
     this.pauseBtn.on('pointerdown', () => { audio.sfx('click'); g2.pauseMatch(true); });
     this.prepShade = this.add.rectangle(0, 0, 10, 10, 0x050a24, 0.55).setOrigin(0).setDepth(20).setVisible(false);
@@ -72,14 +72,14 @@ export class HUDScene extends Phaser.Scene {
   makeButtons() {
     const role = this.game2.me.role;
     const defs = role === 'santa'
-      ? [{ id: 'capture', tex: 'ui_btn_red', label: vi['game.btn.capture'], size: 1, key: 'capture' },
-         { id: 'sprint', tex: 'ui_btn_green', label: vi['game.btn.sprint'], size: 0.74, hold: true },
-         { id: 'skill1', tex: 'ui_btn_gold', label: vi['game.btn.pulse'], size: 0.74, key: 'skill1' }]
-      : [{ id: 'interact', tex: 'ui_btn_green', label: vi['game.btn.form'], size: 1, key: 'interact' },
-         { id: 'skill1', tex: 'ui_btn_blue', label: vi['game.btn.dash'], size: 0.74, key: 'skill1' },
-         { id: 'skill2', tex: 'ui_btn_gold', label: vi['game.btn.lure'], size: 0.74, key: 'skill2' }];
+      ? [{ id: 'capture', tex: 'ui_btn_red', icon: 'capture', label: vi['game.btn.capture'], size: 1, key: 'capture' },
+         { id: 'sprint', tex: 'ui_btn_green', icon: 'sprint', label: vi['game.btn.sprint'], size: 0.74, hold: true },
+         { id: 'skill1', tex: 'ui_btn_gold', icon: 'pulse', label: vi['game.btn.pulse'], size: 0.74, key: 'skill1' }]
+      : [{ id: 'interact', tex: 'ui_btn_green', icon: 'scan', label: vi['game.btn.form'], size: 1, key: 'interact' },
+         { id: 'skill1', tex: 'ui_btn_blue', icon: 'dash', label: vi['game.btn.dash'], size: 0.74, key: 'skill1' },
+         { id: 'skill2', tex: 'ui_btn_gold', icon: 'lure', label: vi['game.btn.lure'], size: 0.74, key: 'skill2' }];
     this.buttons = defs.map((d, i) => {
-      const img = this.add.image(0, 0, d.tex).setDepth(12).setInteractive({ useHandCursor: true });
+      const img = this.add.image(0, 0, d.icon && this.textures.exists(`ui_icon_${d.icon}`) ? `ui_icon_${d.icon}` : d.tex).setDepth(12).setInteractive({ useHandCursor: true });
       const label = this.add.text(0, 0, d.label, { fontFamily: FONT, fontStyle: '800', color: '#fff', stroke: '#3a0a10', align: 'center' }).setOrigin(0.5).setDepth(13);
       const cd = this.add.graphics().setDepth(14);
       const cdText = this.add.text(0, 0, '', { fontFamily: FONT, fontStyle: '800', color: '#fff', stroke: '#101a40' }).setOrigin(0.5).setDepth(15);
@@ -134,18 +134,18 @@ export class HUDScene extends Phaser.Scene {
     this.roleText.setPosition(sl + 26 * U, rowY).setFontSize(fs(narrow ? 16 : 20)).setText(this.game2.me.role === 'santa' ? vi['game.role.santa'] : vi['game.role.prop']);
     this.roleText.setColor(this.game2.me.role === 'santa' ? '#ff9aa2' : '#9bf0b4');
     this.pauseBtn.setPosition(w - sr - 10 * U - pr, rowY).setDisplaySize(pr * 2, pr * 2);
-    this.pauseIcon.clear().fillStyle(0xffffff, 1).fillRoundedRect(this.pauseBtn.x - 8 * U, this.pauseBtn.y - 9 * U, 5.5 * U, 18 * U, 2 * U).fillRoundedRect(this.pauseBtn.x + 2.5 * U, this.pauseBtn.y - 9 * U, 5.5 * U, 18 * U, 2 * U);
+    if (this.pauseBtn.texture.key === 'ui_icon_pause') this.pauseIcon.clear(); else this.pauseIcon.clear().fillStyle(0xffffff, 1).fillRoundedRect(this.pauseBtn.x - 8 * U, this.pauseBtn.y - 9 * U, 5.5 * U, 18 * U, 2 * U).fillRoundedRect(this.pauseBtn.x + 2.5 * U, this.pauseBtn.y - 9 * U, 5.5 * U, 18 * U, 2 * U);
     const cx = narrow ? w - sr - 10 * U : this.pauseBtn.x - pr - 10 * U, cy = narrow ? rowY + 52 * U : rowY;
     this.countPill.setPosition(cx, cy).setDisplaySize(cw * U, 38 * U);
     this.countIcon.setPosition(cx - (cw - 24) * U, cy).setDisplaySize(30 * U, 34 * U);
     this.countText.setPosition(cx - (cw - 46) * U, cy).setFontSize(fs(narrow ? 19 : 22));
     // nút bên phải dưới
     const px = w - sr - 98 * U, py = h - sb - 108 * U;
-    const pos = [[px, py, 56], [px - 112 * U, py + 44 * U, 42], [px + 6 * U, py - 112 * U, 42]];
+    const pos = [[px, py, 56], [px - 112 * U, py + 22 * U, 42], [px + 6 * U, py - 112 * U, 42]];
     this.buttons.forEach((b, i) => {
       const [x, y, r] = pos[i]; const R = r * U;
       b.img.setPosition(x, y).setDisplaySize(R * 2, R * 2); b.img.setData('r', R);
-      b.label.setPosition(x, y).setFontSize(fs(r > 50 ? 20 : 12.5)).setWordWrapWidth(R * 1.7);
+      const ic = b.img.texture.key.startsWith('ui_icon'); b.label.setPosition(x, y + (ic ? R + 9 * U : 0)).setFontSize(fs(ic ? 13 : (r > 50 ? 20 : 12.5))).setWordWrapWidth(ic ? R * 3 : R * 1.7).setStroke('#101a40', ic ? 4 * U : 3 * U);
       b.cdText.setPosition(x, y).setFontSize(fs(r > 50 ? 26 : 20));
       b.cx = x; b.cy = y; b.R = R;
     });
@@ -266,7 +266,7 @@ export class HUDScene extends Phaser.Scene {
       const hold = id === 'sprint' && this.btnHold.sprint;
       b.img.setAlpha(dead ? 0.55 : hold ? 0.8 : 1);
       if (id === 'sprint') { // thanh thể lực
-        const w = b.R * 2, x = b.cx - w / 2, y = b.cy + b.R + 6 * this.U;
+        const w = b.R * 2, x = b.cx - w / 2, y = b.cy + b.R + 22 * this.U;
         this.stam.clear().fillStyle(0x050a24, 0.7).fillRoundedRect(x, y, w, 9 * this.U, 4 * this.U).fillStyle(me.stamina > 25 ? 0x7be39a : 0xff8a5a, 1).fillRoundedRect(x + 1, y + 1, Math.max(0, (w - 2) * me.stamina / cfg.staminaMax), 9 * this.U - 2, 3 * this.U);
       }
     }
