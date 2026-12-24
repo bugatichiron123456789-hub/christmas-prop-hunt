@@ -3,6 +3,7 @@ name: Dựng APK Android
 on:
   workflow_dispatch:
   push: { tags: ['v*'] }
+permissions: { contents: write }
 jobs:
   apk:
     runs-on: ubuntu-latest
@@ -30,3 +31,9 @@ jobs:
         with:
           name: SanDoVat-android-apk
           path: packages/client/android/app/build/outputs/apk/debug/app-debug.apk
+      - name: Đăng APK thành bản phát hành công khai (bạn bè tải không cần đăng nhập)
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          cp packages/client/android/app/build/outputs/apk/debug/app-debug.apk SanDoVat.apk
+          gh release delete apk-moi-nhat -y --cleanup-tag || true
+          gh release create apk-moi-nhat SanDoVat.apk --title "Săn Đồ Vật – APK Android mới nhất" --notes "Tải SanDoVat.apk, mở file trên điện thoại Android và cho phép cài từ nguồn không rõ. Bản thử, ký bằng khoá debug." --target "${{ github.sha }}"
