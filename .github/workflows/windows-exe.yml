@@ -1,0 +1,35 @@
+# Dựng bản Windows chạy ngay (portable, không cần cài) bằng Electron, miễn phí trên GitHub.
+name: Dựng bản Windows
+on:
+  workflow_dispatch:
+  push: { tags: ['v*'] }
+permissions: { contents: write }
+jobs:
+  win:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - name: Chép bản dựng vào ứng dụng Windows
+        shell: bash
+        run: |
+          mkdir -p desktop/app
+          cp -r packages/client/dist/. desktop/app/
+          rm -f desktop/app/sw.js
+      - name: Đóng gói EXE
+        working-directory: desktop
+        shell: bash
+        run: |
+          for i in 1 2 3; do npm install --no-audit --no-fund && npm run dist && exit 0; echo "Lần $i lỗi, thử lại"; sleep 30; done; exit 1
+      - uses: actions/upload-artifact@v4
+        with: { name: SanDoVat-windows, path: desktop/dist/SanDoVat-Windows.exe }
+      - name: Đăng thành bản phát hành công khai
+        shell: bash
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          gh release delete windows-moi-nhat -y --cleanup-tag || true
+          gh release create windows-moi-nhat desktop/dist/SanDoVat-Windows.exe --title "Săn Đồ Vật – bản Windows mới nhất" --notes "Tải SanDoVat-Windows.exe và nhấp đúp để chơi, không cần cài. Windows có thể hiện cảnh báo SmartScreen vì ứng dụng chưa ký số (bản miễn phí): chọn Thông tin thêm → Vẫn chạy." --target "${{ github.sha }}"

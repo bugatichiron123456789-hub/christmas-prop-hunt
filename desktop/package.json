@@ -1,0 +1,17 @@
+{
+  "name": "san-do-vat-desktop",
+  "version": "0.1.0",
+  "description": "Giáng Sinh – Cuộc Săn Đồ Vật (bản Windows)",
+  "main": "main.js",
+  "author": "Nguyễn Quang Minh",
+  "private": true,
+  "scripts": { "dist": "electron-builder --win portable --x64 --publish never" },
+  "devDependencies": { "electron": "^33.0.0", "electron-builder": "^25.1.8" },
+  "build": {
+    "appId": "vn.giangsinh.sandovat",
+    "productName": "SanDoVat",
+    "files": ["main.js", "app/**/*"],
+    "win": { "target": [{ "target": "portable", "arch": ["x64"] }], "artifactName": "SanDoVat-Windows.exe" },
+    "forceCodeSigning": false
+  }
+}

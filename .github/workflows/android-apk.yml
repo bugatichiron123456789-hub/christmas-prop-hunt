@@ -22,6 +22,13 @@ jobs:
           npx cap add android
           npx cap sync android
           bash ../../tools/android/patch-android.sh
+      # Giữ cùng một khoá ký giữa các lần dựng (lưu trong bộ nhớ đệm của GitHub, không đưa vào mã) để cài bản mới đè lên bản cũ được.
+      - uses: actions/cache@v4
+        with: { path: ~/.android/debug.keystore, key: android-debug-keystore-v1 }
+      - name: Tạo khoá ký nếu chưa có
+        run: |
+          mkdir -p ~/.android
+          [ -f ~/.android/debug.keystore ] || keytool -genkeypair -v -keystore ~/.android/debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
       - name: Dựng APK
         working-directory: packages/client/android
         # Maven Central đôi khi trả lỗi 429 (quá tải): thử lại tối đa 4 lần.
