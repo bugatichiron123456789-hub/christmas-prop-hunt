@@ -23,7 +23,9 @@ jobs:
           bash ../../tools/android/patch-android.sh
       - name: Dựng APK
         working-directory: packages/client/android
-        run: ./gradlew assembleDebug --no-daemon
+        # Maven Central đôi khi trả lỗi 429 (quá tải): thử lại tối đa 4 lần.
+        run: |
+          for i in 1 2 3 4; do ./gradlew assembleDebug --no-daemon && exit 0; echo "Lần $i lỗi, chờ rồi thử lại"; sleep $((i*45)); done; exit 1
       - uses: actions/upload-artifact@v4
         with:
           name: SanDoVat-android-apk
