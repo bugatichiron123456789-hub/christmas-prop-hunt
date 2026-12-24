@@ -36,6 +36,40 @@ export class GameScene extends Phaser.Scene {
     }
   }
 
+  // Thay hình tự dựng của bản đồ bằng ảnh 3D (nếu có): ảnh được xếp vào đúng khung của hình cũ (đáy-giữa) nên không phải sửa bố cục.
+  applyMapOverrides(map) {
+    const T = this.textures;
+    const fit = (key, art) => {
+      if (!T.exists(key) || !T.exists(art)) return false;
+      const old = T.get(key).getSourceImage(), src = T.get(art).getSourceImage();
+      const fw = old.width, fh = old.height;
+      const sx = fw / src.width, sy = fh / src.height, u = Math.min(sx, sy);
+      const kx = u + (sx - u) * 0.6, ky = u + (sy - u) * 0.6;
+      const w = Math.max(1, Math.round(src.width * Math.min(kx, sx))), h = Math.max(1, Math.round(src.height * Math.min(ky, sy)));
+      const cv = document.createElement('canvas'); cv.width = fw; cv.height = fh;
+      cv.getContext('2d').drawImage(src, Math.round((fw - w) / 2), fh - h, w, h);
+      T.remove(key); T.addCanvas(key, cv);
+      return true;
+    };
+    if (map.theme === 'village') {
+      T.getTextureKeys().filter((k) => k.startsWith('house_')).forEach((k) => {
+        const v = Number(k.split('_').pop()) % 4;
+        if (fit(k, `art_house_${v}`)) { const m = this.mapMeta.houses.get(k); if (m) { m.windows = []; m.lights = []; m.chimney = { x: m.W * 0.68, y: m.H * 0.24 }; } }
+      });
+      [0, 1, 2].forEach((v) => { fit(`pine_${v}`, v === 2 ? 'art_tree_small' : 'art_tree_mid'); fit(`giftpile_${v}`, 'art_gifts'); });
+      if (fit('bigtree', 'art_tree_big') && this.mapMeta.bigtree) this.mapMeta.bigtree.lights = [];
+      fit('lamp', 'art_lamp'); fit('bench', 'art_bench'); fit('mailbox', 'art_mailbox'); fit('sleighdeco', 'art_sled');
+    } else {
+      T.getTextureKeys().forEach((k) => {
+        if (k.startsWith('shelf_')) fit(k, k.endsWith('_1') ? 'art_w_giftshelf' : 'art_w_toyshelf');
+        else if (k.startsWith('crate_')) fit(k, 'art_w_crate');
+        else if (k.startsWith('bench_')) fit(k, 'art_w_bench');
+      });
+      [0, 1, 2].forEach((v) => fit(`giftpile_${v}`, 'art_w_gifts'));
+      fit('machine', 'art_w_toymaker');
+    }
+  }
+
   create() {
     registerGameSfx();
     this.quality = pickQuality(settings.get().quality);
@@ -74,6 +108,7 @@ export class GameScene extends Phaser.Scene {
     this.map = map;
     const before = new Set(this.textures.getTextureKeys());
     this.mapMeta = generateMapArt(this, map, this.quality);
+    this.applyMapOverrides(map);
     this.mapKeys = this.textures.getTextureKeys().filter((k) => !before.has(k));
     this.world = buildWorld(this, map, this.mapMeta, this.quality);
 
