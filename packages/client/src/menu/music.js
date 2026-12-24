@@ -2,6 +2,7 @@
 import { audio } from '../audio/audio.js';
 import { settings } from '../settings.js';
 import { MUSIC } from './config.js';
+import { isEmbedded } from '../embed.js';
 
 const XFADE = 2.0;
 class MenuMusic {
@@ -13,7 +14,7 @@ class MenuMusic {
     if (!this.loading) {
       this.loading = (async () => {
         const probe = document.createElement('audio');
-        const order = probe.canPlayType('audio/mp4; codecs="mp4a.40.2"') ? [MUSIC.m4a, MUSIC.mp3] : [MUSIC.mp3, MUSIC.m4a];
+        const order = !isEmbedded() && probe.canPlayType('audio/mp4; codecs="mp4a.40.2"') ? [MUSIC.m4a, MUSIC.mp3] : [MUSIC.mp3, MUSIC.m4a];
         for (const url of order) {
           try {
             const res = await fetch(url); if (!res.ok) continue;

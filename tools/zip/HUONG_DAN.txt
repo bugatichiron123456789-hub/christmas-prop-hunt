@@ -1,0 +1,18 @@
+GIANG SINH - CUOC SAN DO VAT (Christmas Prop Hunt)
+Nha sang lap: Nguyen Quang Minh
+Choi mot minh voi may (AI), khong can Internet, khong can tai khoan.
+
+1) MAY TINH (Windows, Mac, Linux)
+   Nhap dup file  SanDoVat.html  de mo bang Chrome, Edge hoac Firefox, roi bam CHOI NGAY.
+   Khong can cai dat. Dieu khien: WASD hoac phim mui ten, Space bat, Shift chay, E doi dang, Q/R ky nang, X/C thu phong, Esc tam dung.
+
+2) ANDROID
+   Gui file  SanDoVat.apk  vao dien thoai, mo file, cho phep "cai tu nguon khong ro" roi cai dat.
+   (Neu da cai ban cu cua nhung lan dau, hay go ban cu truoc.)
+
+3) IPHONE / IPAD
+   iPhone khong cai duoc file tu ZIP. Mo duong dan nay bang Safari:
+   https://bugatichiron123456789-hub.github.io/christmas-prop-hunt/
+   Bam nut Chia se -> "Them vao Man hinh chinh". Lan dau can mang, sau do choi khi tat mang.
+
+Ban moi nhat luon o: https://github.com/bugatichiron123456789-hub/christmas-prop-hunt/releases

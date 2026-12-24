@@ -4,3 +4,4 @@ packages/client/android
 desktop/node_modules
 desktop/app
 desktop/dist
+dist-single

@@ -1,8 +1,9 @@
 // Cấu hình tài nguyên và bố cục của menu. Đổi tệp ảnh ở đây (hoặc thả tệp mới cùng tên vào public/assets/menu/img).
+import { embed } from '../embed.js';
 export const BASE = import.meta.env.BASE_URL || './';
-export const asset = (p) => `${BASE}assets/menu/${p}`;
+export const asset = (p) => embed(`${BASE}assets/menu/${p}`);
 // Ảnh do luồng hình ảnh giao nằm ở assets/art/… (thả đúng tên tệp là tự được dùng, không cần sửa mã).
-const artImg = (p) => `${BASE}assets/art/${p}`;
+const artImg = (p) => embed(`${BASE}assets/art/${p}`);
 export const VERSION = '0.1.0';
 
 // Không gian "tấm nền" (ảnh nền ngang gốc).

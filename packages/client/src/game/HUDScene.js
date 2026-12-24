@@ -158,7 +158,7 @@ export class HUDScene extends Phaser.Scene {
     this.zoomPos = { x: zx, y: zy, r: 21 * U };
     this.zoomIn.setPosition(zx, zy - 40 * U).setFontSize(fs(34)).setStroke('#101a40', 4 * U).setPadding(10 * U);
     this.zoomOut.setPosition(zx, zy + 40 * U).setFontSize(fs(34)).setStroke('#101a40', 4 * U).setPadding(10 * U);
-    this.zoomLabel.setPosition(zx, zy - 78 * U).setFontSize(fs(10.5)).setStroke('#101a40', 3 * U);
+    this.zoomLabel.setOrigin(1, 0.5).setPosition(w - sr - 6 * U, zy - 74 * U).setFontSize(fs(10)).setStroke('#101a40', 3 * U);
     // joystick mặc định
     this.joyHome = { x: sl + 120 * U, y: h - sb - 112 * U };
     this.prepBig.setPosition(w / 2, h * 0.38).setFontSize(fs(84)).setStroke('#6a2a10', 8 * U);

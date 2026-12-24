@@ -48,3 +48,14 @@ jobs:
           cp packages/client/android/app/build/outputs/apk/debug/app-debug.apk SanDoVat.apk
           gh release delete apk-moi-nhat -y --cleanup-tag || true
           gh release create apk-moi-nhat SanDoVat.apk --title "Săn Đồ Vật – APK Android mới nhất" --notes "Tải SanDoVat.apk, mở file trên điện thoại Android và cho phép cài từ nguồn không rõ. Bản thử, ký bằng khoá debug." --target "${{ github.sha }}"
+      - name: Dựng bản một tệp HTML cho máy tính và gói ZIP gửi bạn bè
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          node tools/build-single.mjs
+          mkdir -p zip/SanDoVat
+          cp packages/client/dist-single/SanDoVat.html zip/SanDoVat/SanDoVat.html
+          cp SanDoVat.apk zip/SanDoVat/SanDoVat.apk
+          cp tools/zip/HUONG_DAN.txt zip/SanDoVat/HUONG_DAN.txt
+          (cd zip && zip -r ../SanDoVat.zip SanDoVat)
+          gh release delete ban-day-du -y --cleanup-tag || true
+          gh release create ban-day-du SanDoVat.zip --title "Săn Đồ Vật – gói ZIP (máy tính + Android + hướng dẫn iPhone)" --notes "Giải nén, nhấp đúp SanDoVat.html để chơi trên máy tính; SanDoVat.apk cho Android; HUONG_DAN.txt chỉ cách cài trên iPhone." --target "${{ github.sha }}"

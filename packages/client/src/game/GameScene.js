@@ -7,6 +7,7 @@ import { settings, stats } from '../settings.js';
 import { audio } from '../audio/audio.js';
 import { registerGameSfx } from '../audio/sfx.js';
 import { vi } from '../i18n/vi.js';
+import { embed } from '../embed.js';
 import { generateCore, generateMapArt, pickQuality } from './art/index.js';
 import { buildWorld, updateWorld, T } from './world.js';
 import { Actor, Decoy } from './actors.js';
@@ -23,9 +24,9 @@ export class GameScene extends Phaser.Scene {
 
   preload() {
     // Ảnh thật do luồng hình ảnh giao (nếu có) nạp dưới khóa tạm 'img_*', sau đó thay hình tự dựng cùng tên (xem applyArtOverrides).
-    this.load.setPath('assets/art/');
-    this.load.json('art_manifest', 'manifest.json');
-    this.load.on('filecomplete-json-art_manifest', (k, t, d) => { for (const n of (Array.isArray(d) ? d : [])) this.load.image(`img_${n}`, `${n}.png`); });
+    this.load.setPath('');
+    this.load.json('art_manifest', embed('assets/art/manifest.json'));
+    this.load.on('filecomplete-json-art_manifest', (k, t, d) => { for (const n of (Array.isArray(d) ? d : [])) this.load.image(`img_${n}`, embed(`assets/art/${n}.png`)); });
     this.load.on('loaderror', () => {});
   }
 
