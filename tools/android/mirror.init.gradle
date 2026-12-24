@@ -1,0 +1,5 @@
+// Maven Central hay trả lỗi 429 cho máy chủ GitHub; chuyển sang bản sao chính thức của Google (cùng nội dung).
+def mirror = 'https://maven-central.storage-download.googleapis.com/maven2/'
+def swap = { repos -> repos.all { r -> if (r instanceof MavenArtifactRepository && r.url.toString().contains('repo.maven.apache.org')) r.url = mirror } }
+beforeSettings { s -> swap(s.pluginManagement.repositories); s.dependencyResolutionManagement.repositories.all { r -> if (r instanceof MavenArtifactRepository && r.url.toString().contains('repo.maven.apache.org')) r.url = mirror } }
+allprojects { p -> swap(p.buildscript.repositories); p.afterEvaluate { swap(p.repositories) }; p.repositories.all { r -> if (r instanceof MavenArtifactRepository && r.url.toString().contains('repo.maven.apache.org')) r.url = mirror } }
