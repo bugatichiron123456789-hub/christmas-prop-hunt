@@ -1,0 +1,22 @@
+{
+  "name": "@cph/client",
+  "version": "0.1.0",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build"
+  },
+  "dependencies": {
+    "@cph/core": "0.1.0",
+    "phaser": "3.90.0",
+    "@fontsource/baloo-2": "5.3.1",
+    "@fontsource/nunito": "5.3.1",
+    "@capacitor/core": "^7.0.0",
+    "@capacitor/android": "^7.0.0"
+  },
+  "devDependencies": {
+    "vite": "^7.0.0",
+    "@capacitor/cli": "^7.0.0"
+  }
+}

@@ -1,0 +1,30 @@
+# Dựng file APK cài thử cho Android (ký bằng khoá debug, miễn phí). Tải file ở mục Artifacts của lần chạy.
+name: Dựng APK Android
+on:
+  workflow_dispatch:
+  push: { tags: ['v*'] }
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - name: Tạo dự án Android
+        working-directory: packages/client
+        run: |
+          npx cap add android
+          npx cap sync android
+          bash ../../tools/android/patch-android.sh
+      - name: Dựng APK
+        working-directory: packages/client/android
+        run: ./gradlew assembleDebug --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SanDoVat-android-apk
+          path: packages/client/android/app/build/outputs/apk/debug/app-debug.apk

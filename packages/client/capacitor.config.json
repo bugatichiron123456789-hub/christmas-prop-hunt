@@ -1,0 +1,8 @@
+{
+  "appId": "vn.giangsinh.sandovat",
+  "appName": "Săn Đồ Vật",
+  "webDir": "dist",
+  "backgroundColor": "#0b1636",
+  "android": { "allowMixedContent": false },
+  "server": { "androidScheme": "https" }
+}

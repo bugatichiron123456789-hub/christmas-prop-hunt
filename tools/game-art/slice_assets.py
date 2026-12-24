@@ -1,0 +1,57 @@
+#!/usr/bin/env python3
+"""Cắt ảnh do luồng hình ảnh giao (art/raw) thành từng khung đúng kích thước/điểm chân của game.
+Chạy: python3 tools/game-art/slice_assets.py [thư_mục_raw]. Ảnh nào chưa có thì bỏ qua (game dùng hình tự dựng)."""
+import sys, os, json
+import numpy as np
+from PIL import Image
+
+RAW = sys.argv[1] if len(sys.argv) > 1 else '/mnt/project-files/christmas-prop-hunt/art/raw'
+OUT = os.path.join(os.path.dirname(__file__), '../../packages/client/public/assets/art')
+PROP_SETS = {
+    'props-christmas-set-01.png': ['gift_red', 'gift_blue', 'gift_gold', 'snowman', 'tree'],
+    'props-christmas-set-02.png': ['sock', 'cane', 'bell', 'bear', 'bauble'],
+    'props-christmas-set-03.png': ['star', 'candle', 'sack', 'wreath', 'sleigh'],
+}
+K = 160  # điểm ảnh mỗi ô
+# (rộng ô, cao ô, y chân, rộng tối đa, cao tối đa phía trên chân)
+PROP_FRAME = (1.5, 1.7, 1.55, 1.34, 1.46)
+SANTA_FRAME = (1.9, 2.5, 2.3, 1.8, 2.22)
+
+def groups(im, n):
+    a = np.array(im)[:, :, 3] > 8
+    cols = a.any(axis=0)
+    xs = np.where(cols)[0]
+    # các khoảng trống giữa hai cột có vật; chọn n-1 khoảng rộng nhất làm ranh giới
+    gaps = [(xs[i + 1] - xs[i], xs[i], xs[i + 1]) for i in range(len(xs) - 1) if xs[i + 1] - xs[i] > 1]
+    gaps = sorted(sorted(gaps, reverse=True)[: n - 1], key=lambda g: g[1])
+    cuts = [0] + [(g[1] + g[2]) // 2 for g in gaps] + [im.width]
+    return [im.crop((cuts[i], 0, cuts[i + 1], im.height)) for i in range(len(cuts) - 1)]
+
+def frame(cell, spec):
+    fw, fh, ay, mw, mh = spec
+    bb = cell.getbbox()
+    if not bb: raise SystemExit('ô trống')
+    c = cell.crop(bb)
+    s = min(mw * K / c.width, mh * K / c.height)
+    c = c.resize((max(1, round(c.width * s)), max(1, round(c.height * s))), Image.LANCZOS)
+    out = Image.new('RGBA', (round(fw * K), round(fh * K)), (0, 0, 0, 0))
+    out.paste(c, (round((fw * K - c.width) / 2), round(ay * K - 0.04 * K - c.height)), c)
+    return out
+
+def main():
+    os.makedirs(OUT, exist_ok=True)
+    done = []
+    for fn, types in PROP_SETS.items():
+        p = os.path.join(RAW, fn)
+        if not os.path.exists(p): print('thiếu', fn); continue
+        cells = groups(Image.open(p).convert('RGBA'), len(types))
+        if len(cells) != len(types): print('SAI số ô', fn, len(cells)); continue
+        for t, c in zip(types, cells):
+            frame(c, PROP_FRAME).save(f'{OUT}/prop_{t}.png'); done.append(f'prop_{t}')
+    p = os.path.join(RAW, 'santa-directions.png')
+    if os.path.exists(p):
+        for name, c in zip(['front', 'back', 'side'], groups(Image.open(p).convert('RGBA'), 3)):
+            frame(c, SANTA_FRAME).save(f'{OUT}/santa_{name}.png'); done.append(f'santa_{name}')
+    json.dump(done, open(f'{OUT}/manifest.json', 'w'))
+    print('đã cắt', len(done), 'ảnh:', ', '.join(done))
+main()

@@ -1,0 +1,12 @@
+{
+  "name": "christmas-prop-hunt",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "workspaces": ["packages/*"],
+  "scripts": {
+    "test": "node --test packages/core/test/core.test.js",
+    "dev": "npm run dev -w @cph/client",
+    "build": "npm run build -w @cph/client"
+  }
+}
