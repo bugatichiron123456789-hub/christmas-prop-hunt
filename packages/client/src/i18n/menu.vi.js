@@ -56,6 +56,7 @@ export const menuVi = {
     ['Space hoặc chuột trái', 'BẮT (khi là Santa)'],
     ['Q', 'Dùng kỹ năng'],
     ['E', 'Tương tác / đổi dạng (khi là đồ vật)'],
+    ['Con lăn chuột, X / C', 'Thu nhỏ / phóng to bản đồ (dùng tối đa 6 giây, rồi chờ hồi)'],
     ['Esc', 'Tạm dừng'],
   ],
   'menu.howto.touch': [
@@ -63,6 +64,7 @@ export const menuVi = {
     ['Nút BẮT bên phải', 'Bắt đồ vật (khi là Santa)'],
     ['Nút KỸ NĂNG', 'Dùng kỹ năng'],
     ['Nút TƯƠNG TÁC', 'Đổi dạng (khi là đồ vật)'],
+    ['Nút + / − bên phải', 'Phóng to / thu nhỏ bản đồ (dùng tối đa 6 giây, rồi chờ hồi)'],
     ['Nút ⏸ góc trên', 'Tạm dừng'],
   ],
   'menu.howto.skills.santa': 'SANTA',

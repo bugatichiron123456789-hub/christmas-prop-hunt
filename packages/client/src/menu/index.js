@@ -56,7 +56,7 @@ export function mountMenu(root) {
   const eq = h('span', { class: 'eq', 'aria-hidden': 'true' }, h('i'), h('i'), h('i'), h('i'));
   const noteBtn = h('button', { class: 'm-note', type: 'button', 'aria-pressed': String(!!s0.musicOn) });
   const hint = h('div', { class: 'm-musichint' }, t('menu.music.hint'));
-  const paintNote = () => { const on = settings.get().musicOn; noteBtn.innerHTML = on ? ICON.note : ICON.noteOff; noteBtn.setAttribute('aria-pressed', String(on)); noteBtn.setAttribute('aria-label', on ? t('menu.music.off') : t('menu.music.on')); hint.hidden = !on || audio.unlocked; };
+  const paintNote = () => { const on = settings.get().musicOn; noteBtn.innerHTML = on ? ICON.note : ICON.noteOff; noteBtn.setAttribute('aria-pressed', String(on)); noteBtn.setAttribute('aria-label', on ? t('menu.music.off') : t('menu.music.on')); hint.hidden = !on || audio.ctx?.state === 'running'; };
   noteBtn.addEventListener('click', () => {
     audio.unlock(); const on = !settings.get().musicOn; settings.set({ musicOn: on }); sfx('menu.click');
     on ? menuMusic.play() : menuMusic.stop(0.3); paintNote();
@@ -74,6 +74,8 @@ export function mountMenu(root) {
   let menuActive = true;
   function showMenu() { menuActive = true; root.classList.remove('m-hidden', 'leaving'); scene.on(); scene.refreshQuality(); if (audio.unlocked) menuMusic.play(); }
   function hideMenu() { menuActive = false; root.classList.add('m-hidden'); root.classList.remove('leaving'); scene.off(); menuMusic.stop(0.4); screens.closeAll(); }
+  // Thử phát nhạc ngay khi mở menu (APK/EXE cho phép tự phát; trình duyệt chặn thì nhạc đã xếp lịch và tự vang lên ở lần chạm đầu tiên).
+  try { audio.unlock(); menuMusic.play(); audio.ctx?.addEventListener('statechange', paintNote); } catch (e) { /* chờ người chơi chạm */ }
   scene.on(); scene.refreshQuality();
   quality.onChange(() => scene.refreshQuality());
   document.addEventListener('visibilitychange', () => { if (!menuActive) return; if (document.hidden) menuMusic.stop(0.2); else if (audio.unlocked) menuMusic.play(); });

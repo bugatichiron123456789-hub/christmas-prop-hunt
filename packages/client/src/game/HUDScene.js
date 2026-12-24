@@ -45,6 +45,10 @@ export class HUDScene extends Phaser.Scene {
     this.bannerText = this.add.text(0, 0, '', { fontFamily: FONT, fontStyle: '800', color: '#fff2b0', stroke: '#7a1d10', align: 'center' }).setOrigin(0.5).setDepth(30).setAlpha(0);
     this.specText = this.add.text(0, 0, vi['game.spectate'], { fontFamily: FONT, fontStyle: '600', color: '#ffd36b', stroke: '#101a40' }).setOrigin(0.5, 0).setDepth(11).setVisible(false);
     this.stam = this.add.graphics().setDepth(12);
+    this.zoomG = this.add.graphics().setDepth(12);
+    const zb = (txt, dir) => { const t = this.add.text(0, 0, txt, { fontFamily: FONT, fontStyle: '800', color: '#fff7d6' }).setOrigin(0.5).setDepth(14).setInteractive({ useHandCursor: true }); t.on('pointerdown', () => { audio.unlock(); this.ctrl.zoom = dir; }); return t; };
+    this.zoomIn = zb('+', 1); this.zoomOut = zb('−', -1);
+    this.zoomLabel = this.add.text(0, 0, vi['game.zoom.label'], { fontFamily: FONT, fontStyle: '800', color: '#ffe9a8', stroke: '#101a40' }).setOrigin(0.5).setDepth(14);
     this.joyG = this.add.graphics().setDepth(12);
     this.makeButtons();
     this.setupInput();
@@ -149,6 +153,12 @@ export class HUDScene extends Phaser.Scene {
       b.cdText.setPosition(x, y).setFontSize(fs(r > 50 ? 26 : 20));
       b.cx = x; b.cy = y; b.R = R;
     });
+    // nút thu phóng (giữa cạnh phải)
+    const zx = w - sr - 24 * U, zy = h * 0.4;
+    this.zoomPos = { x: zx, y: zy, r: 21 * U };
+    this.zoomIn.setPosition(zx, zy - 40 * U).setFontSize(fs(34)).setStroke('#101a40', 4 * U).setPadding(10 * U);
+    this.zoomOut.setPosition(zx, zy + 40 * U).setFontSize(fs(34)).setStroke('#101a40', 4 * U).setPadding(10 * U);
+    this.zoomLabel.setPosition(zx, zy - 78 * U).setFontSize(fs(10.5)).setStroke('#101a40', 3 * U);
     // joystick mặc định
     this.joyHome = { x: sl + 120 * U, y: h - sb - 112 * U };
     this.prepBig.setPosition(w / 2, h * 0.38).setFontSize(fs(84)).setStroke('#6a2a10', 8 * U);
@@ -215,6 +225,7 @@ export class HUDScene extends Phaser.Scene {
     // gợi ý đầu trận
     if (st.phase === PHASE.SEARCH && this.hintTimer > 0) { this.hintTimer -= dt; this.hintText.setVisible(true).setText(st.role === 'santa' ? vi['game.hint.santa'] : vi['game.hint.prop']).setAlpha(Math.min(1, this.hintTimer)); } else this.hintText.setVisible(false);
 
+    this.drawZoom();
     this.readControls(st);
     this.drawButtons(st);
     this.drawJoystick();
@@ -271,6 +282,17 @@ export class HUDScene extends Phaser.Scene {
       }
     }
     if (me.role !== 'santa') this.stam.clear();
+  }
+
+  drawZoom() {
+    const z = this.game2.zm, g = this.zoomG, U = this.U, P = this.zoomPos; if (!z || !P) return; g.clear();
+    const ready = z.active || z.cd <= 0;
+    [-40, 40].forEach((o) => g.fillStyle(0x101a40, ready ? 0.65 : 0.4).fillCircle(P.x, P.y + o * U, P.r).lineStyle(2.5 * U, ready ? 0xffd36b : 0x7a7f99, 1).strokeCircle(P.x, P.y + o * U, P.r));
+    const bw = 8 * U, bh = 56 * U, bx = P.x - bw / 2, by = P.y - bh / 2;
+    g.fillStyle(0x050a24, 0.7).fillRoundedRect(bx, by, bw, bh, 3 * U);
+    const f = z.active ? z.left / 6 : 1 - z.cd / 16;
+    g.fillStyle(z.active ? 0x7be39a : (z.cd > 0 ? 0xff8a5a : 0x7be39a), 1).fillRoundedRect(bx, by + bh * (1 - Math.max(0, Math.min(1, f))), bw, bh * Math.max(0, Math.min(1, f)), 3 * U);
+    this.zoomIn.setAlpha(ready ? 1 : 0.5); this.zoomOut.setAlpha(ready ? 1 : 0.5);
   }
 
   drawJoystick() {

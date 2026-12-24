@@ -16,6 +16,8 @@ const BOT_NAMES = ['Kẹo Ngọt', 'Gấu Bông', 'Chuông Vàng', 'Tuyết Nh�
 const MAP_IDS = { lang: 'lang', xuong: 'xuong', village: 'lang', workshop: 'xuong' };
 const DIFF_IDS = { de: 'easy', thuong: 'normal', kho: 'hard', easy: 'easy', normal: 'normal', hard: 'hard' };
 
+export const ZOOM = { dur: 6, cd: 16, cdMin: 4, min: 0.6, max: 1.5, step: 0.3 };
+
 export class GameScene extends Phaser.Scene {
   constructor() { super('Game'); this.running = false; this.paused = false; this.world = null; this.ready = false; }
 
@@ -75,6 +77,9 @@ export class GameScene extends Phaser.Scene {
     this.quality = pickQuality(settings.get().quality);
     this.cameras.main.setBackgroundColor('#0b1636');
     this.scale.on('resize', () => this.fitCamera());
+    this.input.on('wheel', (p, o, dx, dy) => { if (dy) this.zoomStep(dy < 0 ? 1 : -1); });
+    this.zoomKeys = this.input.keyboard.addKeys({ out: 'X', in: 'C' });
+    this.input.keyboard.on('keydown-X', () => this.zoomStep(-1)); this.input.keyboard.on('keydown-C', () => this.zoomStep(1));
     this.events.on('shutdown', () => this.teardown());
     document.addEventListener('visibilitychange', () => { if (document.hidden && this.running && !this.paused) this.pauseMatch(true); });
     GameBridge._attach(this);
@@ -124,6 +129,7 @@ export class GameScene extends Phaser.Scene {
     this.bots = this.state.players.map((p) => (p.human && !auto ? null : createBot(this.state, p, o.doKho, seed)));
     this.actors = new Map(this.state.players.map((p) => [p.id, new Actor(this, p, p.human)]));
     this.decoys = map.decoys.map((d) => new Decoy(this, d));
+    this.zm = { mul: 1, target: 1, active: false, left: ZOOM.dur, cd: 0 };
     this.acc = 0; this.t = 0; this.timeScale = 1; this.lastSecond = -1; this.camTarget = this.me; this.stepsSinceFx = 0;
     this.pings = []; this.noiseMarks = [];
     this.fitCamera();
@@ -158,7 +164,34 @@ export class GameScene extends Phaser.Scene {
     const css = { w: w / dpr, h: h / dpr };
     const tilesV = css.h > css.w ? css.w / css.h * 15.2 : 12.2; // dọc: nhìn ~10 ô ngang; ngang: ~12 ô dọc
     const zoom = css.h > css.w ? w / (10.6 * T) : h / (tilesV * T);
-    cam.setZoom(zoom);
+    this.baseZoom = zoom;
+    cam.setZoom(zoom * (this.zm?.mul || 1));
+  }
+
+  // ---------- Phóng to / thu nhỏ bản đồ: dùng được ZOOM.dur giây, sau đó phải chờ hồi ----------
+  zoomStep(dir) {
+    const z = this.zm; if (!z || !this.running || this.paused) return;
+    if (!z.active) {
+      if (z.cd > 0) { this.hud?.toast(vi['game.zoom.wait'].replace('{s}', Math.ceil(z.cd)), 'bad'); return; }
+      z.active = true; z.left = ZOOM.dur;
+    }
+    z.target = Math.min(ZOOM.max, Math.max(ZOOM.min, Math.round((z.target + dir * ZOOM.step) * 100) / 100));
+    audio.sfx('tick');
+    if (Math.abs(z.target - 1) < 0.01) this.zoomEnd();
+  }
+
+  zoomEnd() {
+    const z = this.zm; if (!z.active) return;
+    z.cd = ZOOM.cdMin + (ZOOM.cd - ZOOM.cdMin) * Math.min(1, 1 - z.left / ZOOM.dur);
+    z.active = false; z.target = 1; z.left = ZOOM.dur;
+  }
+
+  updateZoom(dt) {
+    const z = this.zm; if (!z) return;
+    if (z.active) { z.left -= dt; if (z.left <= 0) { this.zoomEnd(); this.hud?.toast(vi['game.zoom.over'], 'info'); } }
+    else if (z.cd > 0) { z.cd = Math.max(0, z.cd - dt); if (z.cd === 0) this.hud?.toast(vi['game.zoom.ready'], 'good'); }
+    z.mul += (z.target - z.mul) * Math.min(1, dt * 6);
+    this.cameras.main.setZoom(this.baseZoom * z.mul);
   }
 
   initEmitters() {
@@ -185,6 +218,7 @@ export class GameScene extends Phaser.Scene {
       let n = 0;
       while (this.acc >= STEP && n++ < 20) { this.tick(); this.acc -= STEP; }
     }
+    if (alive) { this.updateZoom(dt); const c = this.hud?.ctrl; if (c?.zoom) { this.zoomStep(c.zoom); c.zoom = 0; } }
     this.t += alive ? dt : 0;
     const a = alive ? Math.min(1, this.acc / STEP) : 1;
     for (const p of this.state.players) this.actors.get(p.id).apply(p, a, this.t, dt);

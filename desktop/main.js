@@ -25,7 +25,7 @@ function serve() {
 app.whenReady().then(async () => {
   Menu.setApplicationMenu(null);
   const port = await serve();
-  const win = new BrowserWindow({ width: 1280, height: 720, fullscreenable: true, backgroundColor: '#0b1636', title: 'Giáng Sinh – Cuộc Săn Đồ Vật', autoHideMenuBar: true, webPreferences: { autoplayPolicy: 'document-user-activation-required' } });
+  const win = new BrowserWindow({ width: 1280, height: 720, fullscreenable: true, backgroundColor: '#0b1636', title: 'Giáng Sinh – Cuộc Săn Đồ Vật', autoHideMenuBar: true, webPreferences: { autoplayPolicy: 'no-user-gesture-required' } });
   win.loadURL(`http://127.0.0.1:${port}/`);
   win.webContents.on('before-input-event', (e, i) => { if (i.type === 'keyDown' && i.key === 'F11') win.setFullScreen(!win.isFullScreen()); });
 });
