@@ -12,6 +12,7 @@ import { registerMenuSfx, sfx } from './sfx.js';
 import { menuMusic } from './music.js';
 import { quality } from './quality.js';
 import { mountInstallButton } from './install.js';
+import { mountSplash } from './splash.js';
 
 const DIFF = { easy: 'de', normal: 'thuong', hard: 'kho' };
 
@@ -78,6 +79,7 @@ export function mountMenu(root) {
   function hideMenu() { menuActive = false; root.classList.add('m-hidden'); root.classList.remove('leaving'); scene.off(); menuMusic.stop(0.4); screens.closeAll(); }
   // Thử phát nhạc ngay khi mở menu (APK/EXE cho phép tự phát; trình duyệt chặn thì nhạc đã xếp lịch và tự vang lên ở lần chạm đầu tiên).
   try { audio.unlock(); menuMusic.play(); audio.ctx?.addEventListener('statechange', paintNote); } catch (e) { /* chờ người chơi chạm */ }
+  mountSplash(root);
   scene.on(); scene.refreshQuality();
   quality.onChange(() => scene.refreshQuality());
   document.addEventListener('visibilitychange', () => { if (!menuActive) return; if (document.hidden) menuMusic.stop(0.2); else if (audio.unlocked) menuMusic.play(); });
