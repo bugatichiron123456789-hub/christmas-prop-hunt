@@ -250,3 +250,9 @@ kbd { display: inline-block; min-width: 1.9em; padding: .2em .55em; border-radiu
 }
 @media (max-height: 520px) { .m-panel { --pad: 10px; } .p-foot { margin-top: 8px; } .m-card .ctext p { display: none; } .m-wb { font-size: 1rem; } }
 @media (prefers-reduced-motion: reduce) { .m-santa, .m-sn-head, .m-sn-body, .m-logo, .m-logo .shine, .m-wb.red.main.big, .rb-char, .m-musichint { animation: none !important; } }
+
+/* Nút cài game (bản web máy tính) */
+.m-install { position: absolute; left: 18px; top: 16px; z-index: 5; display: flex; flex-direction: column; align-items: flex-start; gap: 1px; padding: 8px 16px; border-radius: 14px; border: 2px solid rgba(255, 216, 106, .9); background: linear-gradient(#2f8f4a, #1f6a35); color: #fff; font: 800 17px 'Baloo 2', 'Nunito', sans-serif; letter-spacing: .5px; cursor: pointer; box-shadow: 0 4px 14px rgba(0,0,0,.45); pointer-events: auto; }
+.m-install[hidden] { display: none; }
+.m-install small { font: 700 12px 'Nunito', sans-serif; color: #e8ffd9; letter-spacing: 0; }
+.m-install:hover { filter: brightness(1.12); }

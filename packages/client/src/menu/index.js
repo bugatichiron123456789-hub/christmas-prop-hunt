@@ -11,6 +11,7 @@ import { createScreens, h, t, woodBtn, panel, settingsPanel } from './screens.js
 import { registerMenuSfx, sfx } from './sfx.js';
 import { menuMusic } from './music.js';
 import { quality } from './quality.js';
+import { mountInstallButton } from './install.js';
 
 const DIFF = { easy: 'de', normal: 'thuong', hard: 'kho' };
 
@@ -22,6 +23,7 @@ export function mountMenu(root) {
   const scene = createScene(root);
   const ui = scene.uiLayer;
   const overlay = h('div', { class: 'm-overlay' }); root.append(overlay);
+  mountInstallButton(root);
 
   // ---------- tiêu đề ----------
   const logo = h('div', { class: 'm-logo', role: 'img', 'aria-label': `${GAME_TITLE} – ${GAME_TITLE_VI}` },
