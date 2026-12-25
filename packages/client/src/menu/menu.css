@@ -258,7 +258,7 @@ kbd { display: inline-block; min-width: 1.9em; padding: .2em .55em; border-radiu
 .m-install:hover { filter: brightness(1.12); }
 
 /* Màn chạm để bắt đầu (khi trình duyệt chặn âm thanh tự phát) */
-.m-splash { position: absolute; inset: 0; z-index: 60; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; background: radial-gradient(ellipse at 50% 38%, #16286a 0%, #0b1636 55%, #050b24 100%); opacity: 0; transition: opacity .4s; cursor: pointer; pointer-events: auto; text-align: center; padding: 20px; }
+.m-splash { position: absolute; inset: 0; z-index: 60; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; background: radial-gradient(ellipse at 50% 55%, rgba(5, 11, 36, .05), rgba(5, 11, 36, .55)), var(--plate) center / cover no-repeat, #0b1636; opacity: 0; transition: opacity .4s; cursor: pointer; pointer-events: auto; text-align: center; padding: 20px; }
 .m-splash.on { opacity: 1; } .m-splash.out { opacity: 0; pointer-events: none; }
 .m-splash img { width: min(64vw, 560px); max-height: 46vh; object-fit: contain; filter: drop-shadow(0 8px 24px rgba(0,0,0,.6)); }
 .m-splash .tap { font: 800 clamp(26px, 4.6vw, 44px) 'Baloo 2', 'Nunito', sans-serif; color: #fff2b0; text-shadow: 0 3px 0 #7a1d10, 0 0 22px rgba(255, 210, 90, .7); animation: splashPulse 1.4s ease-in-out infinite; }
@@ -266,3 +266,10 @@ kbd { display: inline-block; min-width: 1.9em; padding: .2em .55em; border-radiu
 .m-splash .who { font: 700 clamp(11px, 1.5vw, 14px) 'Nunito', sans-serif; color: #ffd36b; letter-spacing: 1.5px; margin-top: 6px; }
 @keyframes splashPulse { 0%, 100% { transform: scale(1); opacity: .85; } 50% { transform: scale(1.06); opacity: 1; } }
 .m-splash .vn { font: 800 clamp(16px, 2.6vw, 26px) 'Baloo 2', 'Nunito', sans-serif; color: #ffd23c; text-shadow: 0 2px 0 #6a2a10; letter-spacing: 1px; margin-top: -6px; margin-bottom: 8px; }
+
+.m-splash .santa { position: absolute; left: 3%; bottom: 0; height: 66vh; width: auto; object-fit: contain; max-width: 34vw; filter: drop-shadow(0 8px 18px rgba(0,0,0,.5)); }
+.m-splash .snow { position: absolute; right: 4%; bottom: 0; height: 40vh; width: auto; object-fit: contain; max-width: 24vw; }
+.m-splash > :not(.santa):not(.snow) { position: relative; z-index: 1; }
+.m-splash .tap { background: rgba(8, 16, 48, .55); padding: 6px 26px; border-radius: 999px; }
+.m-splash .vn, .m-splash .sub, .m-splash .who { background: rgba(8, 16, 48, .6); padding: 4px 16px; border-radius: 999px; }
+.m-splash .santa { height: 62vh; left: 2%; }

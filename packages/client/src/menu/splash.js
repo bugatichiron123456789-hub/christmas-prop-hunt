@@ -12,7 +12,8 @@ export function mountSplash(root) {
   let el = null;
   const show = () => {
     if (el || audio.ctx?.state === 'running') return;
-    el = h('div', { class: 'm-splash', role: 'button', tabindex: '0', 'aria-label': 'Chạm để bắt đầu' },
+    el = h('div', { class: 'm-splash', role: 'button', tabindex: '0', 'aria-label': 'Chạm để bắt đầu', style: `--plate:url(${IMG.plate})` },
+      h('img', { class: 'santa', src: IMG.santa, alt: '', draggable: 'false' }),
       h('img', { src: IMG.logo, alt: '', draggable: 'false' }),
       h('div', { class: 'vn' }, GAME_TITLE_VI),
       h('div', { class: 'tap' }, 'CHẠM ĐỂ BẮT ĐẦU'),
