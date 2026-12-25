@@ -55,7 +55,8 @@ jobs:
           mkdir -p zip/SanDoVat
           cp packages/client/dist-single/SanDoVat.html zip/SanDoVat/SanDoVat.html
           cp SanDoVat.apk zip/SanDoVat/SanDoVat.apk
-          cp tools/zip/HUONG_DAN.txt zip/SanDoVat/HUONG_DAN.txt
+          cp tools/zip/HUONG_DAN.txt tools/zip/MO_GAME_WINDOWS.bat tools/zip/MO_GAME_MAC.command zip/SanDoVat/
+          chmod +x zip/SanDoVat/MO_GAME_MAC.command
           (cd zip && zip -r ../SanDoVat.zip SanDoVat)
           gh release delete ban-day-du -y --cleanup-tag || true
-          gh release create ban-day-du SanDoVat.zip --title "Săn Đồ Vật – gói ZIP (máy tính + Android + hướng dẫn iPhone)" --notes "Giải nén, nhấp đúp SanDoVat.html để chơi trên máy tính; SanDoVat.apk cho Android; HUONG_DAN.txt chỉ cách cài trên iPhone." --target "${{ github.sha }}"
+          gh release create ban-day-du SanDoVat.zip --title "Săn Đồ Vật – gói ZIP (máy tính + Android + hướng dẫn iPhone)" --notes "Giải nén, nhấp đúp MO_GAME_WINDOWS.bat (hoặc MO_GAME_MAC.command) để chơi trên máy tính có nhạc ngay; SanDoVat.html là cách mở thường; SanDoVat.apk cho Android; HUONG_DAN.txt chỉ cách cài trên iPhone." --target "${{ github.sha }}"

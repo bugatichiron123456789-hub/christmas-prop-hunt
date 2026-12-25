@@ -8,7 +8,23 @@ class AudioManager {
     this.unlocked = false; this.tracks = new Map(); this.current = null; this.pendingMusic = null;
     this.synths = new Map();
     settings.onChange(() => this.applyVolumes());
+    this.armGestures();
   }
+  // Trình duyệt chỉ cho phát tiếng sau một thao tác thật của người chơi (và mỗi loại thiết bị công nhận loại thao tác khác nhau:
+  // cảm ứng cần touchend/click, chuột cần mousedown/click, bàn phím cần keydown). Nên lắng nghe mọi loại và thử lại tới khi bộ âm thanh thật sự chạy.
+  armGestures() {
+    if (typeof window === 'undefined') return;
+    const types = ['pointerdown', 'pointerup', 'mousedown', 'mouseup', 'touchstart', 'touchend', 'click', 'keydown'];
+    const tryResume = () => {
+      this.unlock();
+      const c = this.ctx; if (!c) return;
+      if (c.state === 'running') { this.disarm(); return; }
+      c.resume().then(() => { if (c.state === 'running') this.disarm(); }).catch(() => {});
+    };
+    this._gh = tryResume; this._gt = types;
+    types.forEach((t) => window.addEventListener(t, tryResume, true));
+  }
+  disarm() { if (!this._gh) return; this._gt.forEach((t) => window.removeEventListener(t, this._gh, true)); this._gh = null; }
   // Gọi trong sự kiện chạm/bấm đầu tiên.
   unlock() {
     if (this.unlocked) { this.ctx?.state === 'suspended' && this.ctx.resume(); return; }
@@ -20,6 +36,7 @@ class AudioManager {
       this.musicGain = this.ctx.createGain(); this.musicGain.connect(this.master);
       this.sfxGain = this.ctx.createGain(); this.sfxGain.connect(this.master);
       this.unlocked = true;
+      this.ctx.addEventListener('statechange', () => { if (this.ctx.state === 'running') this.disarm(); else if (!this._gh) this.armGestures(); });
       this.applyVolumes();
       this.ctx.resume();
       if (this.pendingMusic) { const id = this.pendingMusic; this.pendingMusic = null; this.playMusic(id); }
@@ -65,3 +82,4 @@ class AudioManager {
 }
 
 export const audio = new AudioManager();
+if (typeof window !== 'undefined') window.__audio = audio; // dùng để đo/kiểm tra

@@ -2,8 +2,11 @@ GIANG SINH - CUOC SAN DO VAT (Christmas Prop Hunt)
 Nha sang lap: Nguyen Quang Minh
 Choi mot minh voi may (AI), khong can Internet, khong can tai khoan.
 
-1) MAY TINH (Windows, Mac, Linux)
-   Nhap dup file  SanDoVat.html  de mo bang Chrome, Edge hoac Firefox, roi bam CHOI NGAY.
+1) MAY TINH
+   WINDOWS: nhap dup  MO_GAME_WINDOWS.bat  -> game mo o cua so rieng va CO NHAC NGAY, khong can bam gi.
+   MAC: nhap dup  MO_GAME_MAC.command  (lan dau: chuot phai -> Mo).
+   Hai cach tren dung Edge hoac Chrome co san. Cai dat (am luong, do kho...) duoc luu rieng cho cua so nay.
+   Neu muon mo thuong: nhap dup SanDoVat.html. Trinh duyet se CHAN nhac cho den khi ban bam vao man hinh mot lan (day la quy dinh cua trinh duyet, khong tranh duoc).
    Khong can cai dat. Dieu khien: WASD hoac phim mui ten, Space bat, Shift chay, E doi dang, Q/R ky nang, X/C thu phong, Esc tam dung.
 
 2) ANDROID
